@@ -2,8 +2,10 @@ import sys
 import re
 from tabulate import tabulate
 import csv
+import copy
 
 def main ():
+    global emps
     emps = EmployeeManager()
     emps.read_csv()
     main_menu()
@@ -51,13 +53,63 @@ class EmployeeManager:
             if sID in list(self.employees.keys()):
                 return sID
             else:
-                sID = input ("Please enter a valid ID: ")
+                sID = input ("Employee not found. Please enter a valid ID: ")
     
     def search(self, sID = None):
             sID = self.check (sID)
             headers = ["ID", "Name", "Position", "Salary", "E-mail"]
             print(tabulate([[sID,] + list(self.employees[sID].values())], headers = headers, tablefmt="grid"))
+            return sID
 
+    def delete(self, sID = None):
+        sID = self.search (sID)
+        while True:    
+            x = input ("Are you sure to delete this employee (Yes / No)? " ).casefold().strip()
+            n = self.employees[sID]["name"]
+            if x == "yes":
+                del self.employees[sID]
+                print (f"Employee {n} with ID {sID} is deleted.")
+                break
+            elif x == "no":
+                print (f"Employee {n} with ID {sID} is NOT deleted.")
+                break
+            else:
+                print ("Invalid input. Please enter a valid answer. ", end = "")
+
+    def save(self):
+        self.write_csv()
+        print ("File Saved.")
+        
+    def update (self, sID = None):
+        sID = self.search(sID)
+        for key in list(self.employees[sID].keys()):
+            while True:    
+                x = input (f"Do you want to update {self.employees[sID]["name"]}'s {key} (Yes / No)? " ).casefold().strip()
+                n = self.employees[sID]["name"]
+                iterable_before = copy.copy(self.employees[sID][key])
+                if x == "yes":
+                    match key:
+                        case "name":
+                            self.employees[sID][key] = get_name ()
+                            print (f"{n}\'s {key} is changed from {iterable_before} to {self.employees[sID][key]}.")
+
+                        case "position":
+                            self.employees[sID][key] = get_position ()
+                            print (f"{n}\'s {key} is changed from {iterable_before} to {self.employees[sID][key]}.")
+
+                        case "salary":
+                            self.employees[sID][key] = get_salary ()
+                            print (f"{n}\'s {key} is changed from {iterable_before} to {self.employees[sID][key]}.")
+                            
+                        case "email":
+                            self.employees[sID][key] = get_email ()
+                            print (f"{n}\'s {key} is changed from {iterable_before} to {self.employees[sID][key]}.")                       
+                    break                
+                elif x == "no":
+                    print (f"{n}\'s {key} is not changed.")
+                    break
+                else:
+                    print ("Invalid input. Please enter a valid answer. ", end = "")
 
 
 def get_ID (employees: dict, ID: str = None):
@@ -157,63 +209,58 @@ def get_email (email: str = None):####
             """, end = "")
             email = input ("Please Enter a Valid email: ")
 
-def save():
-    emps.write_csv()
-
 def exit ():
     x = input ("Would you like to save (Yes / No)? ").strip().casefold()
     while True:
         match x:
             case "yes":
-                save()
+                emps.save()
                 break
             case "no":
                 break
             case _:
                 input ("Please enter a valid response. Would you like to save (Yes / No)? ").strip().casefold()
-    sys.exit
+    sys.exit ()
 
 
 def main_menu ():
     while True:
-        try:
-            print ("""
+        print ("""
 Employee Manager System:
-                   1- "Add" an employee (A)
-                   2- "Update" an employee (U)
-                   3- "Delete" an employee (D)
-                   4- "Search" for an employee (S)
-                   5- "List" the whole employees (L)
-                   6- "Save" (SA)
-                   7- "Exit" (E)
+                1- "Add" an employee (A)
+                2- "Update" an employee (U)
+                3- "Delete" an employee (D)
+                4- "Search" for an employee (S)
+                5- "List" the whole employees (L)
+                6- "Save" (SA)
+                7- "Exit" (E)
 To responde, please type either the number, the quoted word or letter(s).
-                   """)
-            x = input ("What would you like to do? ").strip().casefold()
+                """)
+        x = input ("What would you like to do? ").strip().casefold()
         while True:
             match x:
-                case "add"|"a"| 1:
+                case "add"|"a"| "1":
                     emps.add_employee()
                     break
-                case "update"|"u"| 2:
-
-
-                case "delete"|"d"| 3:
-
-
-                case "search"|"s" | 4:
+                case "update"|"u"| "2":
+                    emps.update ()
+                    break
+                case "delete"|"d"| "3":
+                    emps.delete ()
+                    break
+                case "search"|"s" | "4":
                     emps.search()
                     break
-                case "list"|"l" | 5:
+                case "list"|"l" | "5":
                     emps.view_employees()
                     break
-                case "save"|"sa" | 6:
-                    save()
-                case "exit"|"e" | 7:
+                case "save"|"sa" | "6":
+                    emps.save()
+                    break
+                case "exit"|"e" | "7":
                     exit () 
                 case _:
-                       x = input ("please enter a valid response: ")
+                    x = input ("please enter a valid response: ")
 
-
-emps = EmployeeManager()
-emps.read_csv()
-emps.view_employees()
+if __name__ == "__main__":
+    main()
