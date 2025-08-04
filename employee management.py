@@ -2,7 +2,16 @@ import sys
 import re
 from tabulate import tabulate
 import csv
-import itertools
+
+def main ():
+    emps = EmployeeManager()
+    emps.read_csv()
+    main_menu()
+
+    
+
+
+
 
 class EmployeeManager:
     employees = {}
@@ -18,6 +27,38 @@ class EmployeeManager:
     def view_employees (self):
             headers = ["ID", "Name", "Position", "Salary", "E-mail"]
             print (tabulate([[k,] + list(self.employees[k].values()) for k in sorted(self.employees.keys())], headers = headers, tablefmt="grid"))
+
+    def write_csv (self):
+        with open ("employees.csv", "w", newline= "") as csvfile:
+            field_names = ["ID", "name", "position", "salary", "email"]
+            writer = csv.DictWriter(csvfile, fieldnames=field_names)
+
+            writer.writeheader()
+            for ID in sorted(self.employees):
+                writer.writerow({field: self.employees[ID].get(field) or ID for field in field_names})
+
+    def read_csv (self):
+        with open ("employees.csv", "r", newline= "") as csvfile:
+            reader = csv.DictReader(csvfile)
+
+            for row in reader:
+                self.employees [row["ID"]] = {'name': row["name"], "position": row["position"], "salary": int(row["salary"]), "email": row["email"]}
+    
+    def check (self, sID = None):
+        if sID == None:
+            sID = input ("Please enter employee ID: ")
+        while True:
+            if sID in list(self.employees.keys()):
+                return sID
+            else:
+                sID = input ("Please enter a valid ID: ")
+    
+    def search(self, sID = None):
+            sID = self.check (sID)
+            headers = ["ID", "Name", "Position", "Salary", "E-mail"]
+            print(tabulate([[sID,] + list(self.employees[sID].values())], headers = headers, tablefmt="grid"))
+
+
 
 def get_ID (employees: dict, ID: str = None):
     while True:
@@ -116,17 +157,63 @@ def get_email (email: str = None):####
             """, end = "")
             email = input ("Please Enter a Valid email: ")
 
+def save():
+    emps.write_csv()
 
+def exit ():
+    x = input ("Would you like to save (Yes / No)? ").strip().casefold()
+    while True:
+        match x:
+            case "yes":
+                save()
+                break
+            case "no":
+                break
+            case _:
+                input ("Please enter a valid response. Would you like to save (Yes / No)? ").strip().casefold()
+    sys.exit
+
+
+def main_menu ():
+    while True:
+        try:
+            print ("""
+Employee Manager System:
+                   1- "Add" an employee (A)
+                   2- "Update" an employee (U)
+                   3- "Delete" an employee (D)
+                   4- "Search" for an employee (S)
+                   5- "List" the whole employees (L)
+                   6- "Save" (SA)
+                   7- "Exit" (E)
+To responde, please type either the number, the quoted word or letter(s).
+                   """)
+            x = input ("What would you like to do? ").strip().casefold()
+        while True:
+            match x:
+                case "add"|"a"| 1:
+                    emps.add_employee()
+                    break
+                case "update"|"u"| 2:
+
+
+                case "delete"|"d"| 3:
+
+
+                case "search"|"s" | 4:
+                    emps.search()
+                    break
+                case "list"|"l" | 5:
+                    emps.view_employees()
+                    break
+                case "save"|"sa" | 6:
+                    save()
+                case "exit"|"e" | 7:
+                    exit () 
+                case _:
+                       x = input ("please enter a valid response: ")
 
 
 emps = EmployeeManager()
-emps.add_employee()
-emps.employees = {"10001": {"name": "Ahmed", "position": "AAA", "salary": 6000, "email": "aaa@qnb.com"},
-             "10010": {"name": "Maged", "position": "BBB", "salary": 7000, "email": "bbb@qnb.com"},
-             "10003": {"name": "Ahmed", "position": "CCC", "salary": 38000, "email": "ccc@qnb.com"},
-             "10004": {"name": "Abdelkhalek", "position": "DDD", "salary": 9000, "email": "ddd@qnb.com"},
-             "10005": {"name": "Mohamed", "position": "EEE", "salary": 5000, "email": "eee@qnb.com"},
-             "10006": {"name": "Shabaan", "position": "FFF", "salary": 6000, "email": "fff@qnb.com"}}
-
+emps.read_csv()
 emps.view_employees()
-emps.write_csv()
