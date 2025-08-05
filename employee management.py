@@ -5,6 +5,10 @@ import csv
 import copy
 
 def main ():
+    """
+    Main Function.
+    """
+
     global emps
     emps = EmployeeManager()
     emps.read_csv()
@@ -16,21 +20,51 @@ def main ():
 
 
 class EmployeeManager:
+    """
+    The main class of the project. Creats a dictionary of employees.
+    """
+
     employees = {}
 
-    def add_employee (self, EID = None, name = None, position = None, salary= None, email= None):
+    def add_employee (self, EID: str = None, name: str = None, position: str = None, salary: int = None, email: str = None):
+        """
+        Adds an employee with complete details.
+
+        :param EID: Employee ID.
+        :type EID: str
+        :param name: Employee name.
+        :type name: str
+        :param position: Employee position.
+        :type position: str        
+        :param salary: Employee salary.
+        :type salary: int        
+        :param email: Employee email.
+        :type email: str
+        :return: Add employee to employee dictionary; prints feedback; no returns
+        """
         EID = get_ID (ID = EID, employees = self.employees)
         name = get_name (name)
         position = get_position (position)
         salary = get_salary (salary)
         email  = get_email (email)
         self.employees [EID] = {"name": name, "position": position, "salary": salary, "email": email}
+        print (f"{name}, ID: {EID} is added as a(n) {position} at the salary of {salary}. ")
 
     def view_employees (self):
-            headers = ["ID", "Name", "Position", "Salary", "E-mail"]
-            print (tabulate([[k,] + list(self.employees[k].values()) for k in sorted(self.employees.keys())], headers = headers, tablefmt="grid"))
+        """
+        Prints a table of the current employees.
+        
+        :return: Prints table; no returns
+        """
+        headers = ["ID", "Name", "Position", "Salary", "E-mail"]
+        print (tabulate([[k,] + list(self.employees[k].values()) for k in sorted(self.employees.keys())], headers = headers, tablefmt="grid"))
 
     def write_csv (self):
+        """
+        Writes CSV with the current emplyees.
+
+        :return: CSV file
+        """
         with open ("employees.csv", "w", newline= "") as csvfile:
             field_names = ["ID", "name", "position", "salary", "email"]
             writer = csv.DictWriter(csvfile, fieldnames=field_names)
@@ -40,13 +74,28 @@ class EmployeeManager:
                 writer.writerow({field: self.employees[ID].get(field) or ID for field in field_names})
 
     def read_csv (self):
+        """
+        Reads and loads CSV into Dict.
+
+        :return: Load employees from CSV to employee dictionary; no returns
+        """
         with open ("employees.csv", "r", newline= "") as csvfile:
             reader = csv.DictReader(csvfile)
 
             for row in reader:
                 self.employees [row["ID"]] = {'name': row["name"], "position": row["position"], "salary": int(row["salary"]), "email": row["email"]}
     
-    def check (self, sID = None):
+    def check (self, sID: str = None):
+        """
+        checks that employee ID is already in use. \n
+        Asks for a valid ID if there is no employee with this ID.
+
+        :param sID: Employee ID.
+        :type EID: str
+
+        :return: str \n
+        Checked ID
+        """
         if sID == None:
             sID = input ("Please enter employee ID: ")
         while True:
@@ -56,12 +105,34 @@ class EmployeeManager:
                 sID = input ("Employee not found. Please enter a valid ID: ")
     
     def search(self, sID = None):
-            sID = self.check (sID)
-            headers = ["ID", "Name", "Position", "Salary", "E-mail"]
-            print(tabulate([[sID,] + list(self.employees[sID].values())], headers = headers, tablefmt="grid"))
-            return sID
+        """
+        Searchs and prints employee details using employee ID. \n
+        Asks for a valid ID if there is no employee with this ID.
+        
+        :param sID: Employee ID.
+        :type EID: str
+
+        :return: str \n
+        Checked ID \n
+        Prints emplyee details
+        """  
+        sID = self.check (sID)
+        headers = ["ID", "Name", "Position", "Salary", "E-mail"]
+        print(tabulate([[sID,] + list(self.employees[sID].values())], headers = headers, tablefmt="grid"))
+        return sID
 
     def delete(self, sID = None):
+        """
+        Searchs and deletes employee using employee ID. \n
+        Asks for a valid ID if there is no employee with this ID.
+        
+        :param sID: Employee ID.
+        :type EID: str
+
+        :return: None \n
+        Deletes employee from the dict \n
+        Prints feedback
+        """     
         sID = self.search (sID)
         while True:    
             x = input ("Are you sure to delete this employee (Yes / No)? " ).casefold().strip()
@@ -77,10 +148,27 @@ class EmployeeManager:
                 print ("Invalid input. Please enter a valid answer. ", end = "")
 
     def save(self):
+        """
+        Saves CSV file and prints feedback.
+        
+        :return: None \n
+        Saves CSV file \n
+        Prints feedback
+        """     
         self.write_csv()
         print ("File Saved.")
         
     def update (self, sID = None):
+        """
+        Searchs and updates employee details using employee ID. \n
+        Asks for a valid ID if there is no employee with this ID.
+        
+        :param sID: Employee ID.
+        :type EID: str
+
+        :return: None \n
+        Prints feedback
+        """  
         sID = self.search(sID)
         for key in list(self.employees[sID].keys()):
             while True:    
@@ -234,7 +322,7 @@ Employee Manager System:
                 5- "List" the whole employees (L)
                 6- "Save" (SA)
                 7- "Exit" (E)
-To responde, please type either the number, the quoted word or letter(s).
+To respond, please type either the number, the quoted word or letter(s).
                 """)
         x = input ("What would you like to do? ").strip().casefold()
         while True:
