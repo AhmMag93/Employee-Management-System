@@ -98,15 +98,16 @@ class EmployeeManager:
             )
         )
 
-    def write_csv(self):
+    def save(self):
         """
-        Writes CSV with the current emplyees.
+        Saves and writes CSV with the current emplyees.
 
         :return: None
 
         Side Effects:
         ------------
-        Creates / overwrites a CSV file 'employees.csv' that includes employees details.
+        Creates / overwrites a CSV file 'employees.csv' that includes employees details.\n
+        Prints feedback
         """
         with open("employees.csv", "w", newline="") as csvfile:
             field_names = ["ID", "name", "position", "salary", "email"]
@@ -120,6 +121,7 @@ class EmployeeManager:
                         for field in field_names
                     }
                 )
+        print("File Saved.")
 
     def read_csv(self):
         """
@@ -226,20 +228,6 @@ class EmployeeManager:
                 break
             else:
                 print("Invalid input. Please enter a valid answer. ", end="")
-
-    def save(self):
-        """
-        Saves CSV file and prints feedback.
-
-        :return: None \n
-
-        Side Effects:
-        -------------
-        Saves CSV file with the name "employees.csv" \n
-        Prints feedback
-        """
-        self.write_csv()
-        print("File Saved.")
 
     def update(self, sID=None):
         """
@@ -371,7 +359,7 @@ def get_name(name: str = None):
         try:
             if name == None:
                 name = input("Please Enter Employee Name: ")
-            pattern = r"(?P<n>^[a-zA-Z- ]{3,50}$)"
+            pattern = r"(?P<n>^[a-zA-Z- \,]{3,50}$)"
             string = name.strip().title()
             if re.match(pattern, string):
                 return string
