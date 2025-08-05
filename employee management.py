@@ -3,21 +3,22 @@ import re
 from tabulate import tabulate
 import csv
 import copy
+from pyfiglet import Figlet
 
 def main ():
     """
     Main Function.
+
+    Side Effects:
+    intiate global object emps. \n
     """
 
     global emps
     emps = EmployeeManager()
     emps.read_csv()
+    f = Figlet(font='slant')
+    print(f.renderText('EMPLOYEE MANAGER SYSTEM'))
     main_menu()
-
-    
-
-
-
 
 class EmployeeManager:
     """
@@ -40,7 +41,13 @@ class EmployeeManager:
         :type salary: int        
         :param email: Employee email.
         :type email: str
-        :return: Add employee to employee dictionary; prints feedback; no returns
+
+        :return: None
+
+        Side Effects:
+        -------
+            Adds employee to employee dictionary \n
+            prints feedback
         """
         EID = get_ID (ID = EID, employees = self.employees)
         name = get_name (name)
@@ -54,7 +61,11 @@ class EmployeeManager:
         """
         Prints a table of the current employees.
         
-        :return: Prints table; no returns
+        :return: None 
+        
+        Side Effects:
+        -------------
+        Prints table of the current employees
         """
         headers = ["ID", "Name", "Position", "Salary", "E-mail"]
         print (tabulate([[k,] + list(self.employees[k].values()) for k in sorted(self.employees.keys())], headers = headers, tablefmt="grid"))
@@ -63,7 +74,11 @@ class EmployeeManager:
         """
         Writes CSV with the current emplyees.
 
-        :return: CSV file
+        :return: None
+        
+        Side Effects:
+        ------------
+        Creates / overwrites a CSV file 'employees.csv' that includes employees details. 
         """
         with open ("employees.csv", "w", newline= "") as csvfile:
             field_names = ["ID", "name", "position", "salary", "email"]
@@ -77,7 +92,11 @@ class EmployeeManager:
         """
         Reads and loads CSV into Dict.
 
-        :return: Load employees from CSV to employee dictionary; no returns
+        :return: None
+        
+        Side Effects:
+        -------------
+        Loads employees from CSV to employee dictionary
         """
         with open ("employees.csv", "r", newline= "") as csvfile:
             reader = csv.DictReader(csvfile)
@@ -91,10 +110,10 @@ class EmployeeManager:
         Asks for a valid ID if there is no employee with this ID.
 
         :param sID: Employee ID.
-        :type EID: str
+        :type sID: str
 
-        :return: str \n
-        Checked ID
+        :return: Checked ID \n
+        :rtype: str
         """
         if sID == None:
             sID = input ("Please enter employee ID: ")
@@ -110,10 +129,13 @@ class EmployeeManager:
         Asks for a valid ID if there is no employee with this ID.
         
         :param sID: Employee ID.
-        :type EID: str
+        :type sID: str
 
-        :return: str \n
-        Checked ID \n
+        :return: Checked ID \n
+        :rtype: str \n
+        
+        Side Effects:
+        -------------
         Prints emplyee details
         """  
         sID = self.check (sID)
@@ -130,7 +152,12 @@ class EmployeeManager:
         :type EID: str
 
         :return: None \n
-        Deletes employee from the dict \n
+        
+        Side Effects:
+        -------------
+        Prints employee details \n
+        Deletes employee from the employee dict\n
+        Asks for confirmation to delete \n
         Prints feedback
         """     
         sID = self.search (sID)
@@ -152,7 +179,10 @@ class EmployeeManager:
         Saves CSV file and prints feedback.
         
         :return: None \n
-        Saves CSV file \n
+        
+        Side Effects:
+        -------------
+        Saves CSV file with the name "employees.csv" \n
         Prints feedback
         """     
         self.write_csv()
@@ -167,6 +197,10 @@ class EmployeeManager:
         :type EID: str
 
         :return: None \n
+
+        Side Effects:
+        -------------
+        Update employee dictionary through a series of questions and inputs \n
         Prints feedback
         """  
         sID = self.search(sID)
@@ -199,8 +233,21 @@ class EmployeeManager:
                 else:
                     print ("Invalid input. Please enter a valid answer. ", end = "")
 
-
 def get_ID (employees: dict, ID: str = None):
+    """
+    Checks whether the ID is in the keys of employees dictionary. \n
+    If ID is not entered, it will ask to input ID \n
+    If the ID is there or invalid it will ask for another ID. \n
+    If the ID is not in employee dictionary, and vaild, it will return it.
+    
+    :param ID: Employee ID.
+    :type ID: str
+    :param employees: Employees dictionary
+    :type employees: dict
+
+    :return: ID of the employee
+    :rtype: str
+    """  
     while True:
         ID = check_ID(ID)
         try:
@@ -212,8 +259,18 @@ def get_ID (employees: dict, ID: str = None):
         except:
             ID = input ("Please Enter a Valid ID: ")
 
-def check_ID (ID: str = None): ####
-    # Checks whether the ID is correct (i.e 5-digit number and asks to enter it correctly):
+def check_ID (ID: str = None): 
+    """
+    Checks whether the ID is a 5 numrical digits.\n
+    If ID is not entered, it will ask to input ID \n
+    Asks for another entry if it is not valid.
+    
+    :param ID: Employee ID.
+    :type ID: str
+
+    :return: ID of the employee
+    :rtype: str
+    """ 
     while True:
         try:
             if ID == None:
@@ -228,7 +285,18 @@ def check_ID (ID: str = None): ####
         except:
             ID = input ("Please Enter a Valid 5-digit ID: ").strip()
 
-def get_name (name: str = None):####
+def get_name (name: str = None):
+    """
+    Checks whether the name is consisted of valid alphabetical digits.\n
+    If name is not entered, it will ask to input name. \n
+    Asks for another entry if it is not valid.
+    
+    :param name: Employee name.
+    :type name: str
+
+    :return: Name of the employee
+    :rtype: str
+    """     
     while True:
         try:
             if name == None:
@@ -244,12 +312,23 @@ def get_name (name: str = None):####
         except NameError:
             name = input ("Please Enter a Valid Name: ")
 
-def get_position (position: str = None):####
+def get_position (position: str = None):
+    """
+    Checks whether the position is consisted of valid alphabetical digits.\n
+    If position is not entered, it will ask to input position. \n
+    Asks for another entry if it is not valid.
+    
+    :param position: Employee position.
+    :type position: str
+
+    :return: Position of the employee
+    :rtype: str
+    """    
     while True:
         try:
             if position == None:
                 position = input ("Please Enter Employee Position: ")
-            pattern = r"(?P<n>^[a-zA-Z0-9 ]{3,50}$)"
+            pattern = r"(?P<n>^[a-zA-Z0-9 \,]{3,50}$)"
             string = position.strip().title()
             if re.match(pattern, string):
                 return string
@@ -260,7 +339,18 @@ def get_position (position: str = None):####
         except NameError:
             position = input ("Please Enter a Valid Position: ")
 
-def get_salary (salary: int = None):####
+def get_salary (salary: int = None):
+    """
+    Checks whether the salary is valid (>= 6000).\n
+    If salary is not entered, it will ask to input salary. \n
+    Asks for another entry if it is not valid.
+    
+    :param salary: Employee salary.
+    :type position: int
+
+    :return: Salary of the employee
+    :rtype: int
+    """     
     while True:
         try:
             if salary == None:
@@ -273,8 +363,18 @@ def get_salary (salary: int = None):####
             print ("""Salary Should Be More Than 6000 EGP. """, end = "")
             salary = int(input ("Please Enter a Valid Salary: "))
 
-def get_email (email: str = None):####
+def get_email (email: str = None):
+    """
+    Checks whether the email is consisted of valid digits.\n
+    If email is not entered, it will ask to input email. \n
+    Asks for another entry if it is not valid.
+    
+    :param position: Employee email.
+    :type position: str
 
+    :return: Email of the employee
+    :rtype: str
+    """ 
     while True:
         try:
             if email == None:
@@ -298,6 +398,16 @@ def get_email (email: str = None):####
             email = input ("Please Enter a Valid email: ")
 
 def exit ():
+    """
+    Used to exit from the program.\n
+    Has the ability to save 'employees.csv' file. \n
+
+    :return: None
+
+    Side Effects
+    -------------
+    Can save 'employees.csv' file
+    """ 
     x = input ("Would you like to save (Yes / No)? ").strip().casefold()
     while True:
         match x:
@@ -310,8 +420,16 @@ def exit ():
                 input ("Please enter a valid response. Would you like to save (Yes / No)? ").strip().casefold()
     sys.exit ()
 
-
 def main_menu ():
+    """
+    Main menu of the program that is used to navigate through the program.
+    
+    :return: None
+
+    Side Effects
+    ------------
+    Used to navigate and run all the other functions
+    """ 
     while True:
         print ("""
 Employee Manager System:
