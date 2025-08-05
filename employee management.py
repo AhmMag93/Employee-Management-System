@@ -200,7 +200,7 @@ class EmployeeManager:
         Asks for a valid ID if there is no employee with this ID.
 
         :param sID: Employee ID.
-        :type EID: str
+        :type sID: str
 
         :return: None \n
 
@@ -235,7 +235,7 @@ class EmployeeManager:
         Asks for a valid ID if there is no employee with this ID.
 
         :param sID: Employee ID.
-        :type EID: str
+        :type sID: str
 
         :return: None \n
 
@@ -247,43 +247,43 @@ class EmployeeManager:
         sID = self.search(sID)
         for key in list(self.employees[sID].keys()):
             while True:
-                x = (
+                response = (
                     input(
                         f"Do you want to update {self.employees[sID]["name"]}'s {key} (Yes / No)? "
                     )
                     .casefold()
                     .strip()
                 )
-                n = self.employees[sID]["name"]
+                name = self.employees[sID]["name"]
                 iterable_before = copy.copy(self.employees[sID][key])
-                if x == "yes":
+                if response == "yes":
                     match key:
                         case "name":
                             self.employees[sID][key] = get_name()
                             print(
-                                f"{n}'s {key} is changed from {iterable_before} to {self.employees[sID][key]}."
+                                f"{name}'s {key} is changed from {iterable_before} to {self.employees[sID][key]}."
                             )
 
                         case "position":
                             self.employees[sID][key] = get_position()
                             print(
-                                f"{n}'s {key} is changed from {iterable_before} to {self.employees[sID][key]}."
+                                f"{name}'s {key} is changed from {iterable_before} to {self.employees[sID][key]}."
                             )
 
                         case "salary":
                             self.employees[sID][key] = get_salary()
                             print(
-                                f"{n}'s {key} is changed from {iterable_before} to {self.employees[sID][key]}."
+                                f"{name}'s {key} is changed from {iterable_before} to {self.employees[sID][key]}."
                             )
 
                         case "email":
                             self.employees[sID][key] = get_email()
                             print(
-                                f"{n}'s {key} is changed from {iterable_before} to {self.employees[sID][key]}."
+                                f"{name}'s {key} is changed from {iterable_before} to {self.employees[sID][key]}."
                             )
                     break
-                elif x == "no":
-                    print(f"{n}'s {key} is not changed.")
+                elif response == "no":
+                    print(f"{name}'s {key} is not changed.")
                     break
                 else:
                     print("Invalid input. Please enter a valid answer. ", end="")
@@ -334,7 +334,7 @@ def check_ID(ID: str = None):
                 ID = input("Please Enter 5-digit Employee ID: ").strip()
             pattern = r"(?P<m>^\d{5}$)"
             string = ID
-            if m := re.match(pattern, string):
+            if re.match(pattern, string):
                 return ID
             else:
                 print("ID Should only be 5 digits [0-9]. ", end="")
@@ -448,10 +448,10 @@ def get_email(email: str = None):
                 email = input("Please Enter Employee Email: ")
             pattern = r"^(?P<local>(?P<local1>[a-zA-Z0-9\!\#\$\%\&\'\*\+\-\/\=\?\^\_\{\}\|\~\`]+)(?P<local2>\.[a-zA-Z0-9\!\#\$\%\&\'\*\+\-\/\=\?\^\_\{\}\|\~\`]+)*)@{1}(?P<dom>(?P<dom1>[a-zA-Z0-9\!\#\$\%\&\'\*\+\-\/\=\?\^\_\{\}\|\~\`]+)(?P<dom2>\.[a-zA-Z0-9\!\#\$\%\&\'\*\+\-\/\=\?\^\_\{\}\|\~\`]+)+)$"
             string = email.strip().lower()
-            if remail := re.fullmatch(pattern, string) == None:
-                if len(remail["local"]) > 64:
-                    if len(remail["dom"]) > 255:
-                        raise NameError("Invaild Email")
+            remail = re.fullmatch(pattern, string)
+            print (len(remail["local"]), len(remail["dom"]))
+            if remail == None or len(remail["local"]) > 64 or len(remail["dom"]) > 255:
+                raise NameError("Invaild Email")
             return string
         except:
             print(
