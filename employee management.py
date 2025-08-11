@@ -449,7 +449,6 @@ def get_email(email: str = None):
             pattern = r"^(?P<local>(?P<local1>[a-zA-Z0-9\!\#\$\%\&\'\*\+\-\/\=\?\^\_\{\}\|\~\`]+)(?P<local2>\.[a-zA-Z0-9\!\#\$\%\&\'\*\+\-\/\=\?\^\_\{\}\|\~\`]+)*)@{1}(?P<dom>(?P<dom1>[a-zA-Z0-9\!\#\$\%\&\'\*\+\-\/\=\?\^\_\{\}\|\~\`]+)(?P<dom2>\.[a-zA-Z0-9\!\#\$\%\&\'\*\+\-\/\=\?\^\_\{\}\|\~\`]+)+)$"
             string = email.strip().lower()
             remail = re.fullmatch(pattern, string)
-            print (len(remail["local"]), len(remail["dom"]))
             if remail == None or len(remail["local"]) > 64 or len(remail["dom"]) > 255:
                 raise NameError("Invaild Email")
             return string
